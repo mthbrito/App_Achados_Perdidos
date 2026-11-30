@@ -20,11 +20,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -195,7 +198,24 @@ fun FormularioScreen(
                 rotulo = stringResource(R.string.form_local),
                 valor = estado.local,
                 onValorChange = viewModel::onLocalChange,
-                invalido = estado.localInvalido
+                invalido = estado.localInvalido,
+                opcoesTeclado = KeyboardOptions(
+                    keyboardType = KeyboardType.Text,
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Search
+                ),
+                acoesTeclado = KeyboardActions(
+                    onSearch = { viewModel.buscarPorEndereco() }
+                ),
+                iconeFinal = {
+                    IconButton(onClick = viewModel::buscarPorEndereco) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = stringResource(R.string.cd_buscar_local),
+                            tint = IconeCinza
+                        )
+                    }
+                }
             )
 
             Box(modifier = Modifier.fillMaxWidth().height(180.dp)) {
@@ -223,7 +243,15 @@ fun FormularioScreen(
                 onValorChange = viewModel::onContatoChange,
                 invalido = estado.contatoInvalido,
                 teclado = KeyboardType.Phone,
-                capitalizacao = KeyboardCapitalization.None
+                capitalizacao = KeyboardCapitalization.None,
+                opcoesTeclado = KeyboardOptions(
+                    keyboardType = KeyboardType.Phone,
+                    capitalization = KeyboardCapitalization.None,
+                    imeAction = ImeAction.Done
+                ),
+                acoesTeclado = KeyboardActions(
+                    onDone = { viewModel.salvar(contexto, aoSalvar = onVoltar) }
+                )
             )
 
             BotaoPrimario(
@@ -291,7 +319,10 @@ private fun CampoTexto(
     minLinhas: Int = 1,
     invalido: Boolean = false,
     teclado: KeyboardType = KeyboardType.Text,
-    capitalizacao: KeyboardCapitalization = KeyboardCapitalization.Sentences
+    capitalizacao: KeyboardCapitalization = KeyboardCapitalization.Sentences,
+    opcoesTeclado: KeyboardOptions = KeyboardOptions(keyboardType = teclado, capitalization = capitalizacao),
+    acoesTeclado: KeyboardActions = KeyboardActions.Default,
+    iconeFinal: @Composable (() -> Unit)? = null
 ) {
     Column(modifier) {
         Text(rotulo, color = TextoPrincipal, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
@@ -305,7 +336,9 @@ private fun CampoTexto(
             minLines = minLinhas,
             shape = RoundedCornerShape(14.dp),
             colors = coresDoCampo(),
-            keyboardOptions = KeyboardOptions(keyboardType = teclado, capitalization = capitalizacao),
+            keyboardOptions = opcoesTeclado,
+            keyboardActions = acoesTeclado,
+            trailingIcon = iconeFinal,
             supportingText = if (invalido) {
                 { Text(stringResource(R.string.form_obrigatorio)) }
             } else null

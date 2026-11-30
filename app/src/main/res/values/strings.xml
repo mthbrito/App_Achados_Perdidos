@@ -4,6 +4,7 @@
     <!-- Geral -->
     <string name="cd_voltar">Voltar</string>
     <string name="cd_imagem_item">Foto do item</string>
+    <string name="cd_buscar_local">Buscar local no mapa</string>
     <string name="cancelar">Cancelar</string>
     <string name="mapa_atribuicao">© OpenStreetMap</string>
     <string name="mapa_dica">Toque no mapa para marcar o ponto</string>
@@ -50,4 +51,5 @@
     <string name="form_contato">Contato</string>
     <string name="form_salvar">Salvar</string>
     <string name="form_obrigatorio">Campo obrigatório</string>
+    <string name="form_incompleto">Por favor, preencha todos os campos obrigatórios.</string>
 </resources>

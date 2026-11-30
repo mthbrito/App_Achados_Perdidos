@@ -2,7 +2,9 @@ package br.edu.ifpb.app_achados_perdidos.ui.formulario
 
 import android.content.Context
 import android.net.Uri
+import android.widget.Toast
 import androidx.lifecycle.SavedStateHandle
+import br.edu.ifpb.app_achados_perdidos.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.edu.ifpb.app_achados_perdidos.data.repository.ItemRepository
@@ -76,9 +78,46 @@ class FormularioViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         }
     }
 
+    fun buscarPorEndereco() {
+        val endereco = _uiState.value.local.trim()
+        if (endereco.isBlank()) return
+        viewModelScope.launch {
+            runCatching { ItemRepository.buscarCoordenadasDe(endereco) }
+                .onSuccess { resultado ->
+                    if (resultado != null) {
+                        _uiState.update {
+                            it.copy(
+                                latitude = resultado.latitude,
+                                longitude = resultado.longitude,
+                                localInvalido = false
+                            )
+                        }
+                    }
+                }
+        }
+    }
+
     fun salvar(contexto: Context, aoSalvar: () -> Unit) {
         val s = _uiState.value
-        // ... validação (tituloInvalido etc.) continua igual ...
+        val tituloInvalido = s.titulo.trim().isEmpty()
+        val localInvalido = s.local.trim().isEmpty()
+        val contatoInvalido = s.contato.trim().isEmpty()
+
+        if (tituloInvalido || localInvalido || contatoInvalido) {
+            _uiState.update {
+                it.copy(
+                    tituloInvalido = tituloInvalido,
+                    localInvalido = localInvalido,
+                    contatoInvalido = contatoInvalido
+                )
+            }
+            Toast.makeText(
+                contexto,
+                contexto.getString(R.string.form_incompleto),
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
 
         _uiState.update { it.copy(salvando = true, erro = null) }
         viewModelScope.launch {
