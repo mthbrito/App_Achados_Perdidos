@@ -8,6 +8,13 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 fun Context.uriParaPart(uri: Uri): MultipartBody.Part {
     val tipo = contentResolver.getType(uri) ?: "image/jpeg"
-    val bytes = contentResolver.openInputStream(uri)!!.use { it.readBytes() }
-    return MultipartBody.Part.createFormData("imagem", "foto", bytes.toRequestBody(tipo.toMediaType()))
+    val extensao = when {
+        tipo.contains("png", ignoreCase = true) -> "png"
+        tipo.contains("webp", ignoreCase = true) -> "webp"
+        tipo.contains("gif", ignoreCase = true) -> "gif"
+        else -> "jpg"
+    }
+    val nomeArquivo = "foto_${System.currentTimeMillis()}.$extensao"
+    val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: ByteArray(0)
+    return MultipartBody.Part.createFormData("imagem", nomeArquivo, bytes.toRequestBody(tipo.toMediaType()))
 }
