@@ -2,6 +2,7 @@ package br.edu.ifpb.app_achados_perdidos.data.repository
 
 import android.net.Uri
 import android.content.Context
+import br.edu.ifpb.app_achados_perdidos.data.dto.GeocodeResponse
 import br.edu.ifpb.app_achados_perdidos.data.mapper.ItemMapper
 import br.edu.ifpb.app_achados_perdidos.data.remote.RetrofitClient
 import br.edu.ifpb.app_achados_perdidos.domain.model.Item
@@ -56,4 +57,8 @@ object ItemRepository {
     // GET /geocode/coordenadas (Nominatim via API)
     suspend fun enderecoDe(latitude: Double, longitude: Double): String =
         api.buscarPorCoordenadas(latitude, longitude).endereco
+
+    // GET /geocode/endereco (Nominatim via API)
+    suspend fun buscarCoordenadasDe(endereco: String): GeocodeResponse? =
+        runCatching { api.buscarPorEndereco(endereco).firstOrNull() }.getOrNull()
 }
