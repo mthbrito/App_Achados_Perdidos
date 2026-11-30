@@ -4,10 +4,15 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.view.MotionEvent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -20,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -100,7 +106,7 @@ fun MiniMapa(
             setOnMarkerClickListener { _, _ -> true } // sem balão de informações
         }
     }
-    val jaCentralizou = remember { booleanArrayOf(false) }
+    val ultimoPonto = remember { arrayOf<GeoPoint?>(null) }
 
     // osmdroid precisa saber quando a tela pausa/retoma para gerenciar os tiles.
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -129,17 +135,58 @@ fun MiniMapa(
                     val ponto = GeoPoint(latitude, longitude)
                     marcador.position = ponto
                     if (!view.overlays.contains(marcador)) view.overlays.add(marcador)
-                    // No formulário só centraliza na 1ª vez, para não "pular" a cada toque.
-                    if (onMapaClick == null || !jaCentralizou[0]) {
-                        view.controller.setCenter(ponto)
-                        jaCentralizou[0] = true
+                    if (ultimoPonto[0] == null || ultimoPonto[0]?.latitude != latitude || ultimoPonto[0]?.longitude != longitude) {
+                        view.controller.animateTo(ponto)
+                        ultimoPonto[0] = ponto
                     }
                 } else {
                     view.overlays.remove(marcador)
+                    ultimoPonto[0] = null
                 }
                 view.invalidate()
             }
         )
+
+        // Botões de zoom (+ e -)
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Surface(
+                onClick = { mapView.controller.zoomIn() },
+                shape = CircleShape,
+                color = Color.White.copy(alpha = 0.9f),
+                shadowElevation = 2.dp,
+                modifier = Modifier.size(34.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "+",
+                        color = TextoPrincipal,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            Surface(
+                onClick = { mapView.controller.zoomOut() },
+                shape = CircleShape,
+                color = Color.White.copy(alpha = 0.9f),
+                shadowElevation = 2.dp,
+                modifier = Modifier.size(34.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "−",
+                        color = TextoPrincipal,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
 
         // A licença do OpenStreetMap exige exibir a atribuição.
         Text(
