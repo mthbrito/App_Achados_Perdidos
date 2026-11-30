@@ -8,9 +8,10 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    // Emulador: 10.0.2.2 é o "localhost" do seu PC.
-    // Celular real: troque pelo IP do PC na rede, ex.: "http://192.168.0.10:8080/"
-    const val BASE_URL = "http://10.0.2.2:8080/"
+    // Com 'adb reverse tcp:8080 tcp:8080', 127.0.0.1 redireciona direto para o PC host.
+    // Sem adb reverse no emulador: "http://10.0.2.2:8080/"
+    // Celular real (sem adb reverse): IP do PC na rede local, ex.: "http://192.168.0.10:8080/"
+    const val BASE_URL = "http://127.0.0.1:8080/"
 
     private val http = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
