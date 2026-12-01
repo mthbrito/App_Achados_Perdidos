@@ -1,5 +1,8 @@
 package br.edu.ifpb.app_achados_perdidos.data.remote
 
+import android.os.Build
+import android.util.Log
+import br.edu.ifpb.app_achados_perdidos.BuildConfig
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -8,10 +11,21 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    // Com 'adb reverse tcp:8080 tcp:8080', 127.0.0.1 redireciona direto para o PC host.
-    // Sem adb reverse no emulador: "http://10.0.2.2:8080/"
-    // Celular real (sem adb reverse): IP do PC na rede local, ex.: "http://192.168.0.10:8080/"
-    const val BASE_URL = "http://127.0.0.1:8080/"
+    private const val PORTA = 8080
+
+    private fun ehEmulador() =
+        Build.FINGERPRINT.startsWith("generic") ||
+                Build.FINGERPRINT.contains("emulator") ||
+                Build.MODEL.contains("Emulator") ||
+                Build.MODEL.contains("Android SDK built for") ||
+                Build.PRODUCT.contains("sdk") ||
+                Build.HARDWARE.contains("ranchu") ||
+                Build.HARDWARE.contains("goldfish")
+
+    // Emulador usa 10.0.2.2; celular usa o IP do PC (definidos no local.properties).
+    val BASE_URL: String = "http://" +
+            (if (ehEmulador()) BuildConfig.API_HOST_EMULADOR else BuildConfig.API_HOST_CELULAR) +
+            ":$PORTA/"
 
     private val http = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -25,4 +39,8 @@ object RetrofitClient {
         .addConverterFactory(GsonConverterFactory.create())
         .build()
         .create(AchadosApi::class.java)
+
+    init {
+        Log.d("API", "BASE_URL = $BASE_URL")
+    }
 }
