@@ -25,20 +25,14 @@ import coil.compose.SubcomposeAsyncImage
  */
 fun formatarUrlImagem(url: String?): String? {
     if (url.isNullOrBlank()) return null
-    if (url.startsWith("content://") || url.startsWith("file://")) return url
+    val u = url.trim()
+    if (u.startsWith("content://") || u.startsWith("file://")) return u
 
-    var urlTratada = url.trim()
-    if (urlTratada.contains("localhost:8080")) {
-        urlTratada = urlTratada.replace("localhost:8080", "127.0.0.1:8080")
-    }
+    // Mantém só o caminho e troca o host pelo BASE_URL atual.
+    val caminho = Regex("^https?://[^/]+(/.*)$").find(u)?.groupValues?.get(1)
+        ?: if (u.startsWith("/")) u else "/$u"
 
-    if (!urlTratada.startsWith("http://") && !urlTratada.startsWith("https://")) {
-        val baseUrl = RetrofitClient.BASE_URL.removeSuffix("/")
-        val path = if (urlTratada.startsWith("/")) urlTratada else "/$urlTratada"
-        return "$baseUrl$path"
-    }
-
-    return urlTratada
+    return RetrofitClient.BASE_URL.removeSuffix("/") + caminho
 }
 
 /**
