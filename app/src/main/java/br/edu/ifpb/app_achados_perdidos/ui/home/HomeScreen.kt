@@ -1,5 +1,6 @@
 package br.edu.ifpb.app_achados_perdidos.ui.home
 
+import br.edu.ifpb.app_achados_perdidos.ui.components.CabecalhoUsuario
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,6 +49,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import br.edu.ifpb.app_achados_perdidos.R
 import br.edu.ifpb.app_achados_perdidos.domain.model.Categoria
 import br.edu.ifpb.app_achados_perdidos.domain.model.TipoItem
+import br.edu.ifpb.app_achados_perdidos.domain.model.Usuario
 import br.edu.ifpb.app_achados_perdidos.ui.components.ItemCard
 import br.edu.ifpb.app_achados_perdidos.ui.components.rotulo
 import br.edu.ifpb.app_achados_perdidos.ui.theme.Borda
@@ -59,6 +61,8 @@ import br.edu.ifpb.app_achados_perdidos.ui.theme.TextoSecundario
 fun HomeScreen(
     onItemClick: (Long) -> Unit,
     onNovoItem: () -> Unit,
+    usuario: Usuario?,
+    onSair: () -> Unit,
     viewModel: HomeViewModel = viewModel()
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
@@ -95,13 +99,8 @@ fun HomeScreen(
                     .statusBarsPadding()
                     .padding(top = 16.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.home_titulo),
-                    color = TextoPrincipal,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 20.dp)
-                )
+                CabecalhoUsuario(usuario = usuario, onSair = onSair)
+
                 Spacer(Modifier.height(16.dp))
                 OutlinedTextField(
                     value = busca,

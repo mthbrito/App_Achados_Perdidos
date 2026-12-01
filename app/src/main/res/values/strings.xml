@@ -52,4 +52,33 @@
     <string name="form_salvar">Salvar</string>
     <string name="form_obrigatorio">Campo obrigatório</string>
     <string name="form_incompleto">Por favor, preencha todos os campos obrigatórios.</string>
+
+    <!-- Autenticação -->
+    <string name="home_ola">Olá, %1$s</string>
+    <string name="auth_sair">Sair</string>
+    <string name="auth_subtitulo_login">Entre para continuar</string>
+    <string name="auth_login_rotulo">E-mail ou usuário</string>
+    <string name="auth_senha">Senha</string>
+    <string name="auth_mostrar">Mostrar</string>
+    <string name="auth_ocultar">Ocultar</string>
+    <string name="auth_entrar">Entrar</string>
+    <string name="auth_entrando">Entrando…</string>
+    <string name="auth_sem_conta">Não tem conta?</string>
+    <string name="auth_criar_conta">Criar conta</string>
+    <string name="auth_criando">Criando conta…</string>
+    <string name="auth_ja_tem_conta">Já tem conta?</string>
+    <string name="auth_cadastro_titulo">Criar conta</string>
+    <string name="cadastro_nome">Nome completo</string>
+    <string name="cadastro_usuario">Nome de usuário</string>
+    <string name="cadastro_email">E-mail</string>
+    <string name="cadastro_confirmar">Confirmar senha</string>
+    <string name="auth_obrigatorio">Campo obrigatório</string>
+    <string name="auth_erro_usuario_invalido">Use de 3 a 20 letras, números, ponto ou _</string>
+    <string name="auth_erro_email_invalido">E-mail inválido</string>
+    <string name="auth_erro_senha_curta">A senha deve ter pelo menos 6 caracteres</string>
+    <string name="auth_erro_senha_diferente">As senhas não conferem</string>
+    <string name="auth_erro_credenciais">E-mail/usuário ou senha incorretos</string>
+    <string name="auth_erro_email_em_uso">Este e-mail já está cadastrado</string>
+    <string name="auth_erro_usuario_em_uso">Este nome de usuário já está em uso</string>
+    <string name="auth_erro_desconhecido">Algo deu errado. Tente novamente.</string>
 </resources>

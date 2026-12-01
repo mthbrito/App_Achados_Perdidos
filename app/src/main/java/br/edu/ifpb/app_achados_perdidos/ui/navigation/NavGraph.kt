@@ -1,17 +1,25 @@
 package br.edu.ifpb.app_achados_perdidos.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import br.edu.ifpb.app_achados_perdidos.data.repository.AuthRepository
+import br.edu.ifpb.app_achados_perdidos.ui.auth.CadastroScreen
+import br.edu.ifpb.app_achados_perdidos.ui.auth.LoginScreen
 import br.edu.ifpb.app_achados_perdidos.ui.detalhes.DetalhesScreen
 import br.edu.ifpb.app_achados_perdidos.ui.formulario.FormularioScreen
 import br.edu.ifpb.app_achados_perdidos.ui.home.HomeScreen
 
 object Rotas {
+    const val LOGIN = "login"
+    const val CADASTRO = "cadastro"
     const val HOME = "home"
     const val DETALHES = "detalhes/{itemId}"
     const val FORMULARIO = "formulario?itemId={itemId}"
@@ -24,12 +32,46 @@ object Rotas {
 
 @Composable
 fun NavGraph(navController: NavHostController = rememberNavController()) {
-    NavHost(navController = navController, startDestination = Rotas.HOME) {
+    // Abre direto na Home só se houver sessão salva; caso contrário, sempre começa no login.
+    val destinoInicial = remember { if (AuthRepository.estaLogado()) Rotas.HOME else Rotas.LOGIN }
+    val usuario by AuthRepository.usuarioAtual.collectAsStateWithLifecycle()
+
+    NavHost(navController = navController, startDestination = destinoInicial) {
+
+        composable(Rotas.LOGIN) {
+            LoginScreen(
+                onEntrou = {
+                    navController.navigate(Rotas.HOME) {
+                        popUpTo(Rotas.LOGIN) { inclusive = true }
+                    }
+                },
+                onCriarConta = { navController.navigate(Rotas.CADASTRO) }
+            )
+        }
+
+        composable(Rotas.CADASTRO) {
+            CadastroScreen(
+                onVoltar = { navController.popBackStack() },
+                onCadastrado = {
+                    navController.navigate(Rotas.HOME) {
+                        popUpTo(Rotas.LOGIN) { inclusive = true }
+                    }
+                }
+            )
+        }
 
         composable(Rotas.HOME) {
             HomeScreen(
                 onItemClick = { id -> navController.navigate(Rotas.detalhes(id)) },
-                onNovoItem = { navController.navigate(Rotas.formulario()) }
+                onNovoItem = { navController.navigate(Rotas.formulario()) },
+                usuario = usuario,
+                onSair = {
+                    // Volta ao login e limpa a pilha: o botão "voltar" não retorna à Home.
+                    navController.navigate(Rotas.LOGIN) {
+                        popUpTo(Rotas.HOME) { inclusive = true }
+                    }
+                    AuthRepository.sair()
+                }
             )
         }
 
