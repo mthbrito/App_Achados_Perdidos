@@ -27,18 +27,19 @@ fun formatarUrlImagem(url: String?): String? {
     if (url.isNullOrBlank()) return null
     if (url.startsWith("content://") || url.startsWith("file://")) return url
 
-    var urlTratada = url.trim()
-    if (urlTratada.contains("localhost:8080")) {
-        urlTratada = urlTratada.replace("localhost:8080", "127.0.0.1:8080")
+    val limpa = url.trim()
+    val base = RetrofitClient.BASE_URL.removeSuffix("/")
+
+    // Imagem da API: ignora o host salvo e usa o BASE_URL atual deste dev
+    val inicio = limpa.indexOf("/imagens/")
+    if (inicio >= 0) return base + limpa.substring(inicio)
+
+    // Caminho relativo
+    if (!limpa.startsWith("http://") && !limpa.startsWith("https://")) {
+        return base + if (limpa.startsWith("/")) limpa else "/$limpa"
     }
 
-    if (!urlTratada.startsWith("http://") && !urlTratada.startsWith("https://")) {
-        val baseUrl = RetrofitClient.BASE_URL.removeSuffix("/")
-        val path = if (urlTratada.startsWith("/")) urlTratada else "/$urlTratada"
-        return "$baseUrl$path"
-    }
-
-    return urlTratada
+    return limpa
 }
 
 /**
