@@ -99,9 +99,11 @@ class FormularioViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
     fun salvar(contexto: Context, aoSalvar: () -> Unit) {
         val s = _uiState.value
-        val tituloInvalido = s.titulo.trim().isEmpty()
-        val localInvalido = s.local.trim().isEmpty()
-        val contatoInvalido = s.contato.trim().isEmpty()
+
+        // Validação
+        val tituloInvalido = s.titulo.isBlank()
+        val localInvalido = s.local.isBlank()
+        val contatoInvalido = s.contato.isBlank()
 
         if (tituloInvalido || localInvalido || contatoInvalido) {
             _uiState.update {
@@ -123,10 +125,13 @@ class FormularioViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         viewModelScope.launch {
             try {
                 val uri = s.imagemUri
-                // Foto nova (content://...) precisa de upload; foto já existente (http...) é reaproveitada.
-                val imagemUrl = if (uri != null && !uri.startsWith("http"))
+                // Foto nova (content:// ou file://) precisa de upload.
+                // Foto de item existente (/imagens/...) é reaproveitada como está.
+                val ehFotoNova = uri != null &&
+                        (uri.startsWith("content://") || uri.startsWith("file://"))
+                val imagemUrl = if (ehFotoNova) {
                     ItemRepository.enviarImagem(contexto, Uri.parse(uri))
-                else uri
+                } else uri
 
                 ItemRepository.salvar(
                     Item(
@@ -146,7 +151,9 @@ class FormularioViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
                 )
                 aoSalvar()
             } catch (e: Exception) {
-                _uiState.update { it.copy(salvando = false, erro = "Não foi possível salvar. Verifique a conexão.") }
+                _uiState.update {
+                    it.copy(salvando = false, erro = "Não foi possível salvar. Verifique a conexão.")
+                }
             }
         }
     }
