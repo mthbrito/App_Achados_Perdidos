@@ -27,7 +27,7 @@ object RetrofitClient {
             (if (ehEmulador()) BuildConfig.API_HOST_EMULADOR else BuildConfig.API_HOST_CELULAR) +
             ":$PORTA/"
 
-    private val http = OkHttpClient.Builder()
+    val http = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .addInterceptor(AuthInterceptor()) // Authorization: Bearer <token>
