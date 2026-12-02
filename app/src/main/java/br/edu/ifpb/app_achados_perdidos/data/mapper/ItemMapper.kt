@@ -21,7 +21,8 @@ object ItemMapper {
         longitude = r.longitude,
         contato = r.contato.orEmpty(),
         imagemUrl = r.imagemUrl,
-        dataMillis = deIso(r.data)
+        dataMillis = deIso(r.data),
+        donoId = r.donoId
     )
 
     fun toRequest(i: Item) = ItemRequest(
