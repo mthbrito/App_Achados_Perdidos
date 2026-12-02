@@ -119,6 +119,13 @@ fun DetalhesScreen(
                         color = TextoSecundario,
                         fontSize = 17.sp
                     )
+                    atual.donoNomeUsuario?.let { dono ->
+                        Text(
+                            text = stringResource(R.string.detalhes_publicado_por, dono),
+                            color = TextoSecundario,
+                            fontSize = 15.sp
+                        )
+                    }
                     if (atual.descricao.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
                         Text(text = atual.descricao, color = TextoPrincipal, fontSize = 19.sp, lineHeight = 26.sp)
