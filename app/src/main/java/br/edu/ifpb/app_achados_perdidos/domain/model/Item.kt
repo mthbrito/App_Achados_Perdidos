@@ -13,5 +13,6 @@ data class Item(
     val contato: String,
     val imagemUrl: String? = null,
     val dataMillis: Long = System.currentTimeMillis(),
-    val donoId: Long? = null
+    val donoId: Long? = null,
+    val donoNomeUsuario: String? = null
 )

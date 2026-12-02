@@ -28,6 +28,7 @@
     <string name="home_adicionar">Adicionar item</string>
 
     <!-- Detalhes -->
+    <string name="detalhes_publicado_por">Publicado por @%1$s</string>
     <string name="detalhes_categoria_data">%1$s · %2$s</string>
     <string name="detalhes_local">Local: %1$s</string>
     <string name="detalhes_contato">Entrar em contato</string>

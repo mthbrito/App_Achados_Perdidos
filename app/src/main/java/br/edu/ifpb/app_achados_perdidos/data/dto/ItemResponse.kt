@@ -13,5 +13,6 @@ data class ItemResponse(
     val data: String?,
     val imagemUrl: String?,
     val contato: String?,
-    val donoId: Long?
+    val donoId: Long?,
+    val donoNomeUsuario: String?
 )

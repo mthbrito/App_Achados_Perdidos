@@ -22,7 +22,8 @@ object ItemMapper {
         contato = r.contato.orEmpty(),
         imagemUrl = r.imagemUrl,
         dataMillis = deIso(r.data),
-        donoId = r.donoId
+        donoId = r.donoId,
+        donoNomeUsuario = r.donoNomeUsuario
     )
 
     fun toRequest(i: Item) = ItemRequest(
