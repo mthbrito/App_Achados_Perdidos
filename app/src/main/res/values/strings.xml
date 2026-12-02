@@ -80,5 +80,6 @@
     <string name="auth_erro_credenciais">E-mail/usuário ou senha incorretos</string>
     <string name="auth_erro_email_em_uso">Este e-mail já está cadastrado</string>
     <string name="auth_erro_usuario_em_uso">Este nome de usuário já está em uso</string>
+    <string name="auth_erro_sem_conexao">Sem conexão com a internet. Verifique sua rede.</string>
     <string name="auth_erro_desconhecido">Algo deu errado. Tente novamente.</string>
 </resources>

@@ -45,6 +45,7 @@ fun ErroAuth.mensagem(): Int = when (this) {
     ErroAuth.CREDENCIAIS_INVALIDAS -> R.string.auth_erro_credenciais
     ErroAuth.EMAIL_EM_USO -> R.string.auth_erro_email_em_uso
     ErroAuth.USUARIO_EM_USO -> R.string.auth_erro_usuario_em_uso
+    ErroAuth.SEM_CONEXAO -> R.string.auth_erro_sem_conexao
     ErroAuth.DESCONHECIDO -> R.string.auth_erro_desconhecido
 }
 

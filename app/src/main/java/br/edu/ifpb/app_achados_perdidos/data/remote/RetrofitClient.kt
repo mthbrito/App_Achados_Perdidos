@@ -30,15 +30,18 @@ object RetrofitClient {
     private val http = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
+        .addInterceptor(AuthInterceptor()) // Authorization: Bearer <token>
         .addInterceptor(HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC })
         .build()
 
-    val api: AchadosApi = Retrofit.Builder()
+    private val retrofit: Retrofit = Retrofit.Builder()
         .baseUrl(BASE_URL)
         .client(http)
         .addConverterFactory(GsonConverterFactory.create())
         .build()
-        .create(AchadosApi::class.java)
+
+    val api: AchadosApi = retrofit.create(AchadosApi::class.java)
+    val authApi: AuthApi = retrofit.create(AuthApi::class.java)
 
     init {
         Log.d("API", "BASE_URL = $BASE_URL")
