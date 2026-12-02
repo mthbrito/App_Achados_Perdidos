@@ -3,6 +3,7 @@ package br.edu.ifpb.app_achados_perdidos.ui.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -16,6 +17,8 @@ import br.edu.ifpb.app_achados_perdidos.ui.auth.LoginScreen
 import br.edu.ifpb.app_achados_perdidos.ui.detalhes.DetalhesScreen
 import br.edu.ifpb.app_achados_perdidos.ui.formulario.FormularioScreen
 import br.edu.ifpb.app_achados_perdidos.ui.home.HomeScreen
+import coil.imageLoader
+import kotlin.concurrent.thread
 
 object Rotas {
     const val LOGIN = "login"
@@ -61,11 +64,17 @@ fun NavGraph(navController: NavHostController = rememberNavController()) {
         }
 
         composable(Rotas.HOME) {
+            val context = LocalContext.current
+
             HomeScreen(
                 onItemClick = { id -> navController.navigate(Rotas.detalhes(id)) },
                 onNovoItem = { navController.navigate(Rotas.formulario()) },
                 usuario = usuario,
                 onSair = {
+                    // Fotos são protegidas por login: não ficam em cache depois de sair.
+                    context.imageLoader.memoryCache?.clear()
+                    thread { context.imageLoader.diskCache?.clear() }
+
                     // Volta ao login e limpa a pilha: o botão "voltar" não retorna à Home.
                     navController.navigate(Rotas.LOGIN) {
                         popUpTo(Rotas.HOME) { inclusive = true }
