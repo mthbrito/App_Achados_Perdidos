@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.edu.ifpb.app_achados_perdidos.R
+import br.edu.ifpb.app_achados_perdidos.data.repository.AuthRepository
 import br.edu.ifpb.app_achados_perdidos.domain.model.StatusItem
 import br.edu.ifpb.app_achados_perdidos.ui.components.BotaoContorno
 import br.edu.ifpb.app_achados_perdidos.ui.components.BotaoPrimario
@@ -64,6 +65,7 @@ fun DetalhesScreen(
     viewModel: DetalhesViewModel = viewModel()
 ) {
     val item by viewModel.item.collectAsStateWithLifecycle()
+    val usuario by AuthRepository.usuarioAtual.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var confirmarExclusao by remember { mutableStateOf(false) }
 
@@ -80,6 +82,7 @@ fun DetalhesScreen(
                 modifier = Modifier.align(Alignment.Center)
             )
         } else {
+            val ehDono = atual.donoId != null && atual.donoId == usuario?.id
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -142,26 +145,28 @@ fun DetalhesScreen(
                             texto = stringResource(R.string.detalhes_contato),
                             onClick = { discar(context, atual.contato) }
                         )
-                        if (atual.status == StatusItem.ATIVO) {
-                            BotaoContorno(
-                                texto = stringResource(R.string.detalhes_devolvido),
-                                onClick = viewModel::marcarComoDevolvido,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            BotaoContorno(
-                                texto = stringResource(R.string.detalhes_editar),
-                                onClick = { onEditar(atual.id) },
-                                modifier = Modifier.weight(1f)
-                            )
-                            BotaoContorno(
-                                texto = stringResource(R.string.detalhes_excluir),
-                                onClick = { confirmarExclusao = true },
-                                corTexto = Perigo,
-                                corBorda = PerigoBorda,
-                                modifier = Modifier.weight(1f)
-                            )
+                        if (ehDono) {
+                            if (atual.status == StatusItem.ATIVO) {
+                                BotaoContorno(
+                                    texto = stringResource(R.string.detalhes_devolvido),
+                                    onClick = viewModel::marcarComoDevolvido,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                BotaoContorno(
+                                    texto = stringResource(R.string.detalhes_editar),
+                                    onClick = { onEditar(atual.id) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                BotaoContorno(
+                                    texto = stringResource(R.string.detalhes_excluir),
+                                    onClick = { confirmarExclusao = true },
+                                    corTexto = Perigo,
+                                    corBorda = PerigoBorda,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
                     }
                 }
